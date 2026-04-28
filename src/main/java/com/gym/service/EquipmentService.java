@@ -6,6 +6,8 @@ import com.gym.entity.enums.EquipmentStatus;
 import com.gym.exception.BusinessException;
 import com.gym.repository.EquipmentRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
@@ -20,8 +22,16 @@ public class EquipmentService {
         return equipmentRepository.findAll();
     }
 
+    public Page<Equipment> getAllEquipment(Pageable pageable) {
+        return equipmentRepository.findAll(pageable);
+    }
+
     public List<Equipment> getAvailableEquipment() {
         return equipmentRepository.findAvailableEquipment();
+    }
+
+    public Page<Equipment> getAvailableEquipment(Pageable pageable) {
+        return equipmentRepository.findAvailableEquipment(pageable);
     }
 
     public Equipment getEquipmentById(Long id) {
@@ -37,8 +47,20 @@ public class EquipmentService {
         return equipmentRepository.findByCategory(category);
     }
 
+    public Page<Equipment> getEquipmentByCategory(String category, Pageable pageable) {
+        return equipmentRepository.findByCategory(category, pageable);
+    }
+
     public List<Equipment> getEquipmentByStatus(EquipmentStatus status) {
         return equipmentRepository.findByStatus(status);
+    }
+
+    public Page<Equipment> getEquipmentByStatus(EquipmentStatus status, Pageable pageable) {
+        return equipmentRepository.findByStatus(status, pageable);
+    }
+
+    public Page<Equipment> searchEquipment(String name, String category, EquipmentStatus status, Pageable pageable) {
+        return equipmentRepository.findByConditions(name, category, status, pageable);
     }
 
     @Transactional

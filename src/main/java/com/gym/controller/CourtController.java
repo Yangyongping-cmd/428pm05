@@ -7,6 +7,10 @@ import com.gym.entity.Court;
 import com.gym.entity.enums.CourtStatus;
 import com.gym.service.CourtService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -20,13 +24,27 @@ public class CourtController {
     private CourtService courtService;
 
     @GetMapping
-    public Result<List<Court>> getAllCourts() {
+    public Result<Page<Court>> getAllCourts(
+            @PageableDefault(size = 10, sort = "id", direction = Sort.Direction.ASC) Pageable pageable) {
+        Page<Court> courts = courtService.getAllCourts(pageable);
+        return Result.success(courts);
+    }
+
+    @GetMapping("/list")
+    public Result<List<Court>> getAllCourtsList() {
         List<Court> courts = courtService.getAllCourts();
         return Result.success(courts);
     }
 
     @GetMapping("/available")
-    public Result<List<Court>> getAvailableCourts() {
+    public Result<Page<Court>> getAvailableCourts(
+            @PageableDefault(size = 10, sort = "id", direction = Sort.Direction.ASC) Pageable pageable) {
+        Page<Court> courts = courtService.getAvailableCourts(pageable);
+        return Result.success(courts);
+    }
+
+    @GetMapping("/available/list")
+    public Result<List<Court>> getAvailableCourtsList() {
         List<Court> courts = courtService.getAvailableCourts();
         return Result.success(courts);
     }
@@ -38,8 +56,20 @@ public class CourtController {
     }
 
     @GetMapping("/type/{type}")
-    public Result<List<Court>> getCourtsByType(@PathVariable String type) {
-        List<Court> courts = courtService.getCourtsByType(type);
+    public Result<Page<Court>> getCourtsByType(
+            @PathVariable String type,
+            @PageableDefault(size = 10, sort = "id", direction = Sort.Direction.ASC) Pageable pageable) {
+        Page<Court> courts = courtService.getCourtsByType(type, pageable);
+        return Result.success(courts);
+    }
+
+    @GetMapping("/search")
+    public Result<Page<Court>> searchCourts(
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) String type,
+            @RequestParam(required = false) CourtStatus status,
+            @PageableDefault(size = 10, sort = "id", direction = Sort.Direction.ASC) Pageable pageable) {
+        Page<Court> courts = courtService.searchCourts(name, type, status, pageable);
         return Result.success(courts);
     }
 

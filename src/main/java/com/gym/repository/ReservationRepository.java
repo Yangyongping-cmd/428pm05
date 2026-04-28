@@ -2,6 +2,8 @@ package com.gym.repository;
 
 import com.gym.entity.Reservation;
 import com.gym.entity.enums.ReservationStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -35,4 +37,28 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     @Query("SELECT r FROM Reservation r WHERE r.startTime >= :startTime AND r.startTime < :endTime")
     List<Reservation> findByDateRange(@Param("startTime") LocalDateTime startTime,
                                         @Param("endTime") LocalDateTime endTime);
+    
+    Page<Reservation> findAll(Pageable pageable);
+    Page<Reservation> findByUserId(Long userId, Pageable pageable);
+    Page<Reservation> findByCourtId(Long courtId, Pageable pageable);
+    Page<Reservation> findByStatus(ReservationStatus status, Pageable pageable);
+    Page<Reservation> findByUserIdAndStatus(Long userId, ReservationStatus status, Pageable pageable);
+    
+    @Query("SELECT r FROM Reservation r WHERE " +
+           "(:userId IS NULL OR r.user.id = :userId) AND " +
+           "(:courtId IS NULL OR r.court.id = :courtId) AND " +
+           "(:status IS NULL OR r.status = :status) AND " +
+           "(:startTime IS NULL OR r.startTime >= :startTime) AND " +
+           "(:endTime IS NULL OR r.startTime < :endTime)")
+    Page<Reservation> findByConditions(@Param("userId") Long userId,
+                                         @Param("courtId") Long courtId,
+                                         @Param("status") ReservationStatus status,
+                                         @Param("startTime") LocalDateTime startTime,
+                                         @Param("endTime") LocalDateTime endTime,
+                                         Pageable pageable);
+    
+    @Query("SELECT r FROM Reservation r WHERE r.startTime >= :startTime AND r.startTime < :endTime")
+    Page<Reservation> findByDateRange(@Param("startTime") LocalDateTime startTime,
+                                        @Param("endTime") LocalDateTime endTime,
+                                        Pageable pageable);
 }

@@ -6,6 +6,8 @@ import com.gym.entity.enums.CourtStatus;
 import com.gym.exception.BusinessException;
 import com.gym.repository.CourtRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
@@ -20,8 +22,16 @@ public class CourtService {
         return courtRepository.findAll();
     }
 
+    public Page<Court> getAllCourts(Pageable pageable) {
+        return courtRepository.findAll(pageable);
+    }
+
     public List<Court> getAvailableCourts() {
         return courtRepository.findAvailableCourts();
+    }
+
+    public Page<Court> getAvailableCourts(Pageable pageable) {
+        return courtRepository.findAvailableCourts(pageable);
     }
 
     public Court getCourtById(Long id) {
@@ -37,8 +47,20 @@ public class CourtService {
         return courtRepository.findByType(type);
     }
 
+    public Page<Court> getCourtsByType(String type, Pageable pageable) {
+        return courtRepository.findByType(type, pageable);
+    }
+
     public List<Court> getCourtsByStatus(CourtStatus status) {
         return courtRepository.findByStatus(status);
+    }
+
+    public Page<Court> getCourtsByStatus(CourtStatus status, Pageable pageable) {
+        return courtRepository.findByStatus(status, pageable);
+    }
+
+    public Page<Court> searchCourts(String name, String type, CourtStatus status, Pageable pageable) {
+        return courtRepository.findByConditions(name, type, status, pageable);
     }
 
     @Transactional

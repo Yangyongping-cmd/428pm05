@@ -10,6 +10,8 @@ import com.gym.exception.BusinessException;
 import com.gym.repository.CourtRepository;
 import com.gym.repository.ReservationRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
@@ -28,12 +30,24 @@ public class ReservationService {
         return reservationRepository.findAll();
     }
 
+    public Page<Reservation> getAllReservations(Pageable pageable) {
+        return reservationRepository.findAll(pageable);
+    }
+
     public List<Reservation> getReservationsByUser(Long userId) {
         return reservationRepository.findByUserId(userId);
     }
 
+    public Page<Reservation> getReservationsByUser(Long userId, Pageable pageable) {
+        return reservationRepository.findByUserId(userId, pageable);
+    }
+
     public List<Reservation> getReservationsByCourt(Long courtId) {
         return reservationRepository.findByCourtId(courtId);
+    }
+
+    public Page<Reservation> getReservationsByCourt(Long courtId, Pageable pageable) {
+        return reservationRepository.findByCourtId(courtId, pageable);
     }
 
     public Reservation getReservationById(Long id) {
@@ -44,6 +58,11 @@ public class ReservationService {
     public Reservation getReservationByIdAndUser(Long id, Long userId) {
         return reservationRepository.findByIdAndUserId(id, userId)
                 .orElseThrow(() -> new BusinessException(404, "预约记录不存在或无权限访问"));
+    }
+
+    public Page<Reservation> searchReservations(Long userId, Long courtId, ReservationStatus status, 
+                                                 LocalDateTime startTime, LocalDateTime endTime, Pageable pageable) {
+        return reservationRepository.findByConditions(userId, courtId, status, startTime, endTime, pageable);
     }
 
     @Transactional
@@ -109,6 +128,10 @@ public class ReservationService {
 
     public List<Reservation> getReservationsByDateRange(LocalDateTime startTime, LocalDateTime endTime) {
         return reservationRepository.findByDateRange(startTime, endTime);
+    }
+
+    public Page<Reservation> getReservationsByDateRange(LocalDateTime startTime, LocalDateTime endTime, Pageable pageable) {
+        return reservationRepository.findByDateRange(startTime, endTime, pageable);
     }
 
     public boolean checkAvailability(Long courtId, LocalDateTime startTime, LocalDateTime endTime) {
